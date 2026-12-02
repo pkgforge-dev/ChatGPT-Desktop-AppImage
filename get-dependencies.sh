@@ -6,7 +6,7 @@ ARCH=$(uname -m)
 
 echo "Installing package dependencies..."
 echo "---------------------------------------------------------------"
-pacman -Syu --noconfirm libnss_nis nss-mdns nss
+pacman -Syu --noconfirm libnss_nis nss-mdns nss imagemagick oxipng
 
 echo "Installing debloated packages..."
 echo "---------------------------------------------------------------"
@@ -40,8 +40,11 @@ rm -f ./*.xz
 ln -sv ChatGPT ./AppDir/bin/chatgpt || :
 
 cp -v ./usr/share/applications/chatgpt.desktop ./AppDir
-cp -v ./usr/share/pixmaps/chatgpt.png          ./AppDir
-cp -v ./usr/share/pixmaps/chatgpt.png          ./AppDir/.DirIcon
+# The bundled pixmap is 1024x1024; use a 512x512 copy for the AppImage icon.
+magick ./usr/share/pixmaps/chatgpt.png -resize 512x512! -depth 8 -strip \
+	-define png:compression-level=9 ./AppDir/chatgpt.png
+oxipng -o max --strip safe ./AppDir/chatgpt.png
+cp -v ./AppDir/chatgpt.png ./AppDir/.DirIcon
 
 # The app ships the Qt compat shims, which is odd
 # normally this is only used by Chromium browsers to follow the system theme
